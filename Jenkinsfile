@@ -22,11 +22,11 @@ pipeline {
             }
         }
 
-        stage('Build Image') {
-            steps {
-                sh 'docker build -t student-app .'
-            }
-        }
+       stage('Build') {
+    steps {
+        bat 'echo Hello from Windows'
+    }
+}
 
         stage('Stop Old Container') {
             steps {
