@@ -6,7 +6,6 @@ pipeline {
     }
 
     stages {
-
         stage('Checkout') {
             steps {
                 echo 'Fetching code from GitHub'
@@ -16,27 +15,32 @@ pipeline {
 
         stage('Docker Check') {
             steps {
-                sh 'which docker'
-                sh 'docker --version'
-                sh 'docker ps'
+                bat '''
+                    where docker
+                    docker --version
+                    docker ps
+                '''
             }
         }
 
-       stage('Build') {
-    steps {
-        bat 'echo Hello from Windows'
-    }
-}
+        stage('Build') {
+            steps {
+                bat 'docker build -t student-app .'
+            }
+        }
 
         stage('Stop Old Container') {
             steps {
-                sh 'docker rm -f student-demo || true'
+                bat '''
+                    docker ps -a -q --filter "name=^student-demo$" > nul 2>&1
+                    docker rm -f student-demo > nul 2>&1 || exit /b 0
+                '''
             }
         }
 
         stage('Run Container') {
             steps {
-                sh 'docker run -d -p 5001:5000 --name student-demo student-app'
+                bat 'docker run -d -p 5001:5000 --name student-demo student-app'
             }
         }
 
