@@ -16,9 +16,11 @@ pipeline {
 
         stage('Docker Check') {
             steps {
-                bat 'where docker'
-                bat 'docker --version'
-                bat 'docker ps'
+                bat '''
+                    where docker
+                    docker --version
+                    docker ps
+                '''
             }
         }
 
@@ -30,7 +32,11 @@ pipeline {
 
         stage('Stop Old Container') {
             steps {
-                bat 'docker rm -f student-demo 2>nul || exit /b 0'
+                bat '''
+                    for /f "tokens=*" %%i in ('docker ps -aq --filter "publish=5001"') do docker rm -f %%i
+                    for /f "tokens=*" %%i in ('docker ps -aq --filter "name=^student-demo$"') do docker rm -f %%i
+                    exit /b 0
+                '''
             }
         }
 
@@ -46,4 +52,4 @@ pipeline {
             }
         }
     }
-}
+} 
