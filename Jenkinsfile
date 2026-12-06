@@ -16,6 +16,7 @@ pipeline {
         stage('Docker Check') {
             steps {
                 bat '''
+                    echo PATH is %PATH%
                     where docker
                     docker --version
                     docker ps
