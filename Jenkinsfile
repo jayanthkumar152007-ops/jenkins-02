@@ -2,10 +2,11 @@ pipeline {
     agent any
 
     environment {
-        PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;%USERPROFILE%\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
+        PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 echo 'Fetching code from GitHub'
@@ -15,16 +16,13 @@ pipeline {
 
         stage('Docker Check') {
             steps {
-                bat '''
-                    echo PATH is %PATH%
-                    where docker
-                    docker --version
-                    docker ps
-                '''
+                bat 'where docker'
+                bat 'docker --version'
+                bat 'docker ps'
             }
         }
 
-        stage('Build') {
+        stage('Build Image') {
             steps {
                 bat 'docker build -t student-app .'
             }
@@ -32,10 +30,7 @@ pipeline {
 
         stage('Stop Old Container') {
             steps {
-                bat '''
-                    docker ps -a -q --filter "name=^student-demo$" > nul 2>&1
-                    docker rm -f student-demo > nul 2>&1 || exit /b 0
-                '''
+                bat 'docker rm -f student-demo 2>nul || exit /b 0'
             }
         }
 
